@@ -1,13 +1,20 @@
 
+import { db } from '../db';
+import { translationsTable } from '../db/schema';
 import { type Translation } from '../schema';
+import { eq, desc } from 'drizzle-orm';
 
 export async function getUserTranslations(userId: number): Promise<Translation[]> {
-  // This is a placeholder declaration! Real code should be implemented here.
-  // The goal of this handler is to:
-  // 1. Fetch all translations for the authenticated user
-  // 2. Order them by creation date (most recent first)
-  // 3. Optionally implement pagination for large result sets
-  // Note: userId should come from the authenticated session context
-  
-  return Promise.resolve([]);
+  try {
+    const results = await db.select()
+      .from(translationsTable)
+      .where(eq(translationsTable.user_id, userId))
+      .orderBy(desc(translationsTable.created_at))
+      .execute();
+
+    return results;
+  } catch (error) {
+    console.error('Failed to fetch user translations:', error);
+    throw error;
+  }
 }
